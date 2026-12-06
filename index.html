@@ -4,7 +4,260 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cinemax Web — API Test</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #050505; color: #f2f2f2; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  a { color: #ff5b60; }
+  header { position: sticky; top: 0; z-index: 50; background: rgba(5,5,5,.92); backdrop-filter: blur(10px); border-bottom: 1px solid #1e1e1e; padding: 12px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
+  .logo span { color: #FF151B; }
+  .tag { font-size: 11px; color: #a7a7a7; border: 1px solid #2a2a2a; padding: 3px 8px; border-radius: 99px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button { background: #151515; color: #ddd; border: 1px solid #2a2a2a; padding: 7px 13px; border-radius: 99px; cursor: pointer; font-size: 13px; }
+  nav button.on { background: #FF151B; border-color: #FF151B; color: #fff; font-weight: 700; }
+  .keybox { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 12px; color: #a7a7a7; }
+  .keybox input { background: #101010; border: 1px solid #2a2a2a; color: #eee; border-radius: 8px; padding: 6px 9px; width: 250px; font-family: monospace; font-size: 11px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+  h2 { font-size: 19px; margin: 22px 0 12px; }
+  h2:first-child { margin-top: 4px; }
+  .row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; }
+  .card { flex: 0 0 auto; width: 138px; cursor: pointer; }
+  .card img { width: 138px; height: 196px; object-fit: cover; border-radius: 10px; background: #151515; display: block; }
+  .card .t { font-size: 12.5px; margin-top: 6px; line-height: 1.3; max-height: 2.6em; overflow: hidden; }
+  .card .m { font-size: 11px; color: #a7a7a7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 14px; }
+  .grid .card { width: auto; } .grid .card img { width: 100%; }
+  .searchbar { display: flex; gap: 8px; margin: 6px 0 16px; }
+  .searchbar input { flex: 1; background: #101010; border: 1px solid #2a2a2a; border-radius: 10px; color: #eee; padding: 11px 14px; font-size: 15px; }
+  .btn { background: #FF151B; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .btn.ghost { background: #1b1b1b; border: 1px solid #2a2a2a; color: #eee; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .hero { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 8px; background: #111; }
+  .hero img { width: 100%; height: 320px; object-fit: cover; display: block; }
+  .hero .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,.88)); }
+  .hero .ov h1 { font-size: 30px; text-shadow: 0 2px 10px #000; }
+  .hero .ov p { color: #ccc; font-size: 13px; margin: 6px 0 10px; text-shadow: 0 1px 6px #000; }
+  .detail { display: flex; gap: 20px; flex-wrap: wrap; }
+  .detail img.poster { width: 200px; height: 290px; object-fit: cover; border-radius: 12px; background: #151515; }
+  .detail .info { flex: 1; min-width: 260px; }
+  .detail .info p { color: #c9c9c9; font-size: 14px; line-height: 1.55; margin: 8px 0; }
+  .pill { display: inline-block; background: #1b1b1b; border: 1px solid #2a2a2a; border-radius: 99px; padding: 3px 10px; font-size: 12px; margin: 2px 4px 2px 0; color: #ddd; }
+  .pill.click { cursor: pointer; } .pill.click:hover { border-color: #FF151B; }
+  video { width: 100%; max-height: 65vh; background: #000; border-radius: 12px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { background: #101010; border: 1px solid #222; border-radius: 10px; padding: 11px 14px; display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .item:hover { border-color: #FF151B; }
+  .item .grow { flex: 1; } .item small { color: #a7a7a7; display: block; margin-top: 2px; }
+  .badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #27D962; color: #04150a; }
+  .badge.red { background: #FF151B; color: #fff; } .badge.grey { background: #333; color: #bbb; }
+  pre { background: #0b0b0b; border: 1px solid #222; border-radius: 10px; padding: 12px; font-size: 11.5px; overflow: auto; max-height: 420px; white-space: pre-wrap; word-break: break-word; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid #1e1e1e; text-align: left; }
+  th { color: #a7a7a7; font-weight: 600; }
+  .muted { color: #a7a7a7; font-size: 13px; }
+  .err { background: #2a0d0e; border: 1px solid #5c1a1c; color: #ffb3b5; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; }
+  .ok { color: #27D962; } .spin { color: #a7a7a7; font-size: 14px; padding: 18px 0; }
+  .epgrid { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .epgrid button { background: #1b1b1b; border: 1px solid #2a2a2a; color: #eee; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+  .epgrid button:hover { border-color: #FF151B; }
+  .testrow { display: flex; gap: 10px; align-items: flex-start; background: #0e0e0e; border: 1px solid #1f1f1f; border-radius: 10px; padding: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .testrow .meta { flex: 1; min-width: 280px; }
+  .testrow code { color: #ff8f92; font-size: 12.5px; word-break: break-all; }
+  .testrow .st { font-size: 12px; font-weight: 700; }
+  .reader { background: #0d0d0d; border: 1px solid #222; border-radius: 12px; padding: 22px; line-height: 1.75; font-size: 15.5px; color: #e6e6e6; white-space: pre-wrap; }
+  footer { text-align: center; color: #666; font-size: 12px; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CINE<span>MAX</span></div>
+  <span class="tag">API TEST SITE</span>
+  <nav id="tabs">
+    <button data-tab="movies" class="on">Movies</button>
+    <button data-tab="sports">Sports</button>
+    <button data-tab="live">Live TV</button>
+    <button data-tab="music">Music</button>
+    <button data-tab="novels">Novels</button>
+    <button data-tab="news">News</button>
+    <button data-tab="shorts">Shorts</button>
+    <button data-tab="test">API Test · 33</button>
+  </nav>
+  <div class="keybox">API key <input id="keyInput" spellcheck="false"></div>
+</header>
+<main id="view"><div class="spin">Loading…</div></main>
+<footer>Powered by the Cinemax API · Bera Tech · This page calls the live API directly from your browser.</footer>
+
+<script>
+const API = "https://moviebox-pi-six.vercel.app";
+const DEFAULT_KEY = "cx_b256d65ed5703f9ab412bb5a60c8f7211cd27cfc4775c2b5";
+const keyInput = document.getElementById("keyInput");
+keyInput.value = localStorage.getItem("cx_key") || DEFAULT_KEY;
+keyInput.addEventListener("change", () => { localStorage.setItem("cx_key", keyInput.value.trim()); });
+const KEY = () => keyInput.value.trim();
+const view = document.getElementById("view");
+window.addEventListener("error", (e) => {
+  if (view.querySelector(".spin") && !view.querySelector("img")) {
+    view.innerHTML = '<div class="err">⚠ Page error: ' + (e.message || "script failed") + ' — please reload.</div>';
+  }
+});
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function api(path, params = {}) {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) qs.set(k, v);
+  const url = API + path + (qs.toString() ? "?" + qs : "");
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 45000);
+  let r;
+  try { r = await fetch(url, { headers: { "x-api-key": KEY() }, signal: ctl.signal }); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "The API took too long to answer — check your connection and reload." : "Could not reach the API — check your connection and reload."); }
+  finally { clearTimeout(timer); }
+  const j = await r.json().catch(() => ({}));
+  if (!j.success) throw new Error(j.message || ("HTTP " + r.status));
+  return j.data;
+}
+const loading = () => { view.innerHTML = '<div class="spin">Loading from the API…</div>'; };
+const showErr = (e) => { view.innerHTML = `<div class="err">⚠ ${esc(e.message || e)}</div>`; };
+// shared context so chained calls (detail→actor, events→channels…) prefill
+const ctx = { staffId: "", link: "", leagueId: "", matchId: "", novelId: "", fileUrl: "", shortId: "" };
+
+// ---------- generic item normalisers ----------
+const itemId = (it) => it.id || it.subjectId || it.subject_id || "";
+const itemTitle = (it) => it.title || it.name || it.subjectName || "Untitled";
+const itemCover = (it) => it.cover || it.poster || it.image || it.coverUrl || it.thumbnail || it.backdrop || "";
+const itemMeta = (it) => [it.year || it.releaseYear, it.rating ? "★ " + it.rating : "", it.duration || it.durationText || ""].filter(Boolean).join(" · ");
+function findArrays(data, out = []) {
+  if (Array.isArray(data)) { if (data.length && typeof data[0] === "object") out.push(data); return out; }
+  if (data && typeof data === "object") for (const v of Object.values(data)) findArrays(v, out);
+  return out;
+}
+function posterCard(it, onclick) {
+  return `<div class="card" onclick="${onclick}"><img loading="lazy" src="${esc(itemCover(it))}" alt=""><div class="t">${esc(itemTitle(it))}</div><div class="m">${esc(itemMeta(it))}</div></div>`;
+}
+function playIn(el, url) {
+  const v = document.getElementById(el);
+  if (!v) return;
+  if (window._hls) { window._hls.destroy(); window._hls = null; }
+  if (url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+    const h = new Hls(); h.loadSource(url); h.attachMedia(v); window._hls = h;
+  } else { v.src = url; }
+  v.play().catch(() => {});
+}
+
+// ---------- tabs ----------
+let currentTab = "movies";
+document.getElementById("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  currentTab = b.dataset.tab;
+  ({ movies: tabMovies, sports: tabSports, live: tabLive, music: tabMusic, novels: tabNovels, news: tabNews, shorts: tabShorts, test: tabTest })[currentTab]();
+});
+
+// ---------- MOVIES ----------
+async function tabMovies() {
+  loading();
+  try {
+    const [home, trending] = await Promise.all([api("/api/v1/movies/home"), api("/api/v1/movies/trending", { perPage: 20 })]);
+    let html = `<div class="searchbar"><input id="mq" placeholder="Search movies & series…"><button class="btn" id="mgo">Search</button></div><div id="mres">`;
+    const heroArr = findArrays(home)[0] || [];
+    const hero = heroArr[0];
+    if (hero) html += `<div class="hero"><img src="${esc(hero.backdrop || itemCover(hero))}"><div class="ov"><h1>${esc(itemTitle(hero))}</h1><p>${esc(hero.description || hero.intro || "")}</p><button class="btn" onclick="openTitle('${itemId(hero)}')">Open</button></div></div>`;
+    const trendArr = findArrays(trending)[0] || [];
+    if (trendArr.length) html += `<h2>Trending</h2><div class="row">${trendArr.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
+    const seen = new Set();
+    for (const arr of findArrays(home)) {
+      if (arr === heroArr || arr.length < 2) continue;
+      const key = itemTitle(arr[0]);
+      if (seen.has(key)) continue; seen.add(key);
+      html += `<h2>From Home</h2><div class="row">${arr.slice(0, 20).map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
+    }
+    html += `</div>`;
+    view.innerHTML = html;
+    const go = async () => {
+      const q = document.getElementById("mq").value.trim(); if (!q) return;
+      const box = document.getElementById("mres"); box.innerHTML = '<div class="spin">Searching…</div>';
+      try {
+        const res = await api("/api/v1/movies/search", { q, perPage: 30 });
+        const arr = findArrays(res)[0] || [];
+        box.innerHTML = `<h2>Results for “${esc(q)}” (${arr.length})</h2>` + (arr.length ? `<div class="grid">${arr.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>` : '<p class="muted">No results.</p>');
+      } catch (e) { box.innerHTML = `<div class="err">⚠ ${esc(e.message)}</div>`; }
+    };
+    document.getElementById("mgo").onclick = go;
+    document.getElementById("mq").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  } catch (e) { showErr(e); }
+}
+
+async function openTitle(subjectId) {
+  loading();
+  try {
+    const d = await api("/api/v1/movies/detail", { subjectId });
+    const s = d.subject || d;
+    const seasons = d.seasons || s.seasons || [];
+    const cast = d.cast || s.cast || d.stars || [];
+    if (cast.length && cast[0].staffId) ctx.staffId = cast[0].staffId;
+    let html = `<button class="btn ghost" onclick="tabMovies()">← Back</button>
+    <div class="detail" style="margin-top:14px"><img class="poster" src="${esc(itemCover(s))}">
+    <div class="info"><h1>${esc(itemTitle(s))}</h1>
+    <div>${[s.year || s.releaseYear, s.rating ? "★ " + s.rating : "", s.duration].filter(Boolean).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div>
+    <p>${esc(s.description || s.intro || "")}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="watchBtn">▶ Watch</button>
+      <button class="btn ghost" id="dlBtn">⬇ Download links</button>
+    </div>
+    <div id="epBox"></div><div id="playBox" style="margin-top:14px"></div></div></div>`;
+    if (cast.length) html += `<h2>Cast</h2><div class="row">${cast.slice(0, 20).map((c) => `<div class="card" onclick="openActor('${esc(c.staffId || "")}','${esc((c.name || "").replace(/'/g, ""))}')"><img loading="lazy" src="${esc(c.avatarUrl || c.avatar || "")}"><div class="t">${esc(c.name || "")}</div><div class="m">${esc(c.character || "")}</div></div>`).join("")}</div>`;
+    view.innerHTML = html;
+    const epBox = document.getElementById("epBox");
+    const renderEps = (season, episodes) => {
+      epBox.innerHTML = (seasons.length > 1 ? `<div style="margin-top:12px">${seasons.map((sn, i) => `<span class="pill click" data-sn="${i}">Season ${sn.season ?? i}</span>`).join("")}</div>` : "") +
+        `<div class="epgrid">${(episodes || []).map((ep) => `<button data-se="${season}" data-ep="${ep.episode ?? ep.ep ?? ep.index ?? ""}">E${ep.episode ?? ep.ep ?? ""} ${esc(ep.title || ep.name || "")}</button>`).join("")}</div>`;
+      epBox.querySelectorAll("[data-sn]").forEach((b) => b.onclick = () => renderEps(seasons[+b.dataset.sn].season ?? +b.dataset.sn, seasons[+b.dataset.sn].episodes));
+      epBox.querySelectorAll("[data-ep]").forEach((b) => b.onclick = () => watch(subjectId, s.detailPath || "", +b.dataset.se, +b.dataset.ep));
+    };
+    if (seasons.length) renderEps(seasons[0].season ?? 0, seasons[0].episodes);
+    document.getElementById("watchBtn").onclick = () => watch(subjectId, s.detailPath || "", 0, 0);
+    document.getElementById("dlBtn").onclick = () => downloadLinks(subjectId, s.detailPath || "", 0, 0);
+  } catch (e) { showErr(e); }
+}
+
+async function watch(subjectId, detailPath, season, episode) {
+  const box = document.getElementById("playBox");
+  box.innerHTML = '<div class="spin">Getting streams…</div>';
+  try {
+    const pb = await api("/api/v1/movies/playback", { subjectId, detailPath, season, episode });
+    const streams = pb.streams || [];
+    if (!streams.length) { box.innerHTML = '<div class="err">No streams returned.</div>'; return; }
+    box.innerHTML = `<video id="player" controls playsinline></video><div style="margin-top:8px">${streams.map((st, i) => `<span class="pill click" data-u="${esc(st.url)}">${esc(st.label || st.quality || "Stream " + (i + 1))}</span>`).join("")}</div>`;
+    playIn("player", streams[0].url);
+    box.querySelectorAll("[data-u]").forEach((p) => p.onclick = () => playIn("player", p.dataset.u));
+  } catch (e) { box.innerHTML = `<div class="err">⚠ ${esc(e.message)}</div>`; }
+}
+
+async function downloadLinks(subjectId, detailPath, season, episode) {
+  const box = document.getElementById("playBox");
+  box.innerHTML = '<div class="spin">Getting download links…</div>';
+  try {
+    const d = await api("/api/v1/movies/download", { subjectId, detailPath, season, episode });
+    box.innerHTML = `<h2 style="margin-top:4px">Download</h2><div class="list">${(d.downloads || []).map((x) => `<div class="item"><div class="grow"><b>${esc(x.quality)}</b> · MP4<small>${x.size ? (x.size / 1048576).toFixed(0) + " MB · " : ""}direct file</small></div><a class="btn" href="${esc(x.url)}" download>Download</a></div>`).join("")}</div>` +
+      ((d.subtitles || []).length ? `<p class="muted" style="margin-top:8px">Subtitles: ${d.subtitles.map((sb) => `<a href="${esc(sb.url)}" target="_blank">${esc(sb.language || sb.code)}</a>`).join(" · ")}</p>` : "");
+  } catch (e) { box.innerHTML = `<div class="err">⚠ ${esc(e.message)}</div>`; }
+}
+
+async function openActor(staffId, name) {
+  loading();
+  try {
+    const a = await api("/api/v1/movies/actor", { staffId, name });
+    const person = a.actor || a.person || a;
+    const titles = findArrays(a).find((x) => x.length && itemTitle(x[0])) || [];
+    view.innerHTML = `<button class="btn ghost" onclick="tabMovies()">← Back</button>
+    <div class="detail" style="margin-top:14px"><img class="poster" src="${esc(person.avatarUrl || person.avatar || "")}">
+    <div class="info"><h1>${esc(person.name || name)}</h1><p>${esc(person.biography || person.bio || person.description || "")}</p>
+    <div>${[person.born, person.birthplace].filter(Boolean).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
+    ${titles.length ? `<h2>Filmography (${titles.length})</h2><div class="grid">${titles.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>` : ""}`;
+  } catch (e) { showErr(e); }
+}
+
 // ---------- SPORTS ----------
 function flattenMatches(data) {
   const out = [];
@@ -278,249 +531,7 @@ async function runEndpoint(i) {
 
 tabMovies();
 
-</script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #050505; color: #f2f2f2; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  a { color: #ff5b60; }
-  header { position: sticky; top: 0; z-index: 50; background: rgba(5,5,5,.92); backdrop-filter: blur(10px); border-bottom: 1px solid #1e1e1e; padding: 12px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .logo { font-size: 22px; font-weight: 800; letter-spacing: .5px; }
-  .logo span { color: #FF151B; }
-  .tag { font-size: 11px; color: #a7a7a7; border: 1px solid #2a2a2a; padding: 3px 8px; border-radius: 99px; }
-  nav { display: flex; gap: 6px; flex-wrap: wrap; }
-  nav button { background: #151515; color: #ddd; border: 1px solid #2a2a2a; padding: 7px 13px; border-radius: 99px; cursor: pointer; font-size: 13px; }
-  nav button.on { background: #FF151B; border-color: #FF151B; color: #fff; font-weight: 700; }
-  .keybox { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 12px; color: #a7a7a7; }
-  .keybox input { background: #101010; border: 1px solid #2a2a2a; color: #eee; border-radius: 8px; padding: 6px 9px; width: 250px; font-family: monospace; font-size: 11px; }
-  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
-  h2 { font-size: 19px; margin: 22px 0 12px; }
-  h2:first-child { margin-top: 4px; }
-  .row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; }
-  .card { flex: 0 0 auto; width: 138px; cursor: pointer; }
-  .card img { width: 138px; height: 196px; object-fit: cover; border-radius: 10px; background: #151515; display: block; }
-  .card .t { font-size: 12.5px; margin-top: 6px; line-height: 1.3; max-height: 2.6em; overflow: hidden; }
-  .card .m { font-size: 11px; color: #a7a7a7; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 14px; }
-  .grid .card { width: auto; } .grid .card img { width: 100%; }
-  .searchbar { display: flex; gap: 8px; margin: 6px 0 16px; }
-  .searchbar input { flex: 1; background: #101010; border: 1px solid #2a2a2a; border-radius: 10px; color: #eee; padding: 11px 14px; font-size: 15px; }
-  .btn { background: #FF151B; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px; }
-  .btn.ghost { background: #1b1b1b; border: 1px solid #2a2a2a; color: #eee; }
-  .btn:disabled { opacity: .5; cursor: wait; }
-  .hero { position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 8px; background: #111; }
-  .hero img { width: 100%; height: 320px; object-fit: cover; display: block; }
-  .hero .ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,.88)); }
-  .hero .ov h1 { font-size: 30px; text-shadow: 0 2px 10px #000; }
-  .hero .ov p { color: #ccc; font-size: 13px; margin: 6px 0 10px; text-shadow: 0 1px 6px #000; }
-  .detail { display: flex; gap: 20px; flex-wrap: wrap; }
-  .detail img.poster { width: 200px; height: 290px; object-fit: cover; border-radius: 12px; background: #151515; }
-  .detail .info { flex: 1; min-width: 260px; }
-  .detail .info p { color: #c9c9c9; font-size: 14px; line-height: 1.55; margin: 8px 0; }
-  .pill { display: inline-block; background: #1b1b1b; border: 1px solid #2a2a2a; border-radius: 99px; padding: 3px 10px; font-size: 12px; margin: 2px 4px 2px 0; color: #ddd; }
-  .pill.click { cursor: pointer; } .pill.click:hover { border-color: #FF151B; }
-  video { width: 100%; max-height: 65vh; background: #000; border-radius: 12px; }
-  .list { display: flex; flex-direction: column; gap: 8px; }
-  .item { background: #101010; border: 1px solid #222; border-radius: 10px; padding: 11px 14px; display: flex; gap: 12px; align-items: center; cursor: pointer; }
-  .item:hover { border-color: #FF151B; }
-  .item .grow { flex: 1; } .item small { color: #a7a7a7; display: block; margin-top: 2px; }
-  .badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #27D962; color: #04150a; }
-  .badge.red { background: #FF151B; color: #fff; } .badge.grey { background: #333; color: #bbb; }
-  pre { background: #0b0b0b; border: 1px solid #222; border-radius: 10px; padding: 12px; font-size: 11.5px; overflow: auto; max-height: 420px; white-space: pre-wrap; word-break: break-word; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 7px 9px; border-bottom: 1px solid #1e1e1e; text-align: left; }
-  th { color: #a7a7a7; font-weight: 600; }
-  .muted { color: #a7a7a7; font-size: 13px; }
-  .err { background: #2a0d0e; border: 1px solid #5c1a1c; color: #ffb3b5; padding: 10px 14px; border-radius: 10px; font-size: 13.5px; }
-  .ok { color: #27D962; } .spin { color: #a7a7a7; font-size: 14px; padding: 18px 0; }
-  .epgrid { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
-  .epgrid button { background: #1b1b1b; border: 1px solid #2a2a2a; color: #eee; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
-  .epgrid button:hover { border-color: #FF151B; }
-  .testrow { display: flex; gap: 10px; align-items: flex-start; background: #0e0e0e; border: 1px solid #1f1f1f; border-radius: 10px; padding: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-  .testrow .meta { flex: 1; min-width: 280px; }
-  .testrow code { color: #ff8f92; font-size: 12.5px; word-break: break-all; }
-  .testrow .st { font-size: 12px; font-weight: 700; }
-  .reader { background: #0d0d0d; border: 1px solid #222; border-radius: 12px; padding: 22px; line-height: 1.75; font-size: 15.5px; color: #e6e6e6; white-space: pre-wrap; }
-  footer { text-align: center; color: #666; font-size: 12px; padding: 24px; }
-</style>
-</head>
-<body>
-<header>
-  <div class="logo">CINE<span>MAX</span></div>
-  <span class="tag">API TEST SITE</span>
-  <nav id="tabs">
-    <button data-tab="movies" class="on">Movies</button>
-    <button data-tab="sports">Sports</button>
-    <button data-tab="live">Live TV</button>
-    <button data-tab="music">Music</button>
-    <button data-tab="novels">Novels</button>
-    <button data-tab="news">News</button>
-    <button data-tab="shorts">Shorts</button>
-    <button data-tab="test">API Test · 33</button>
-  </nav>
-  <div class="keybox">API key <input id="keyInput" spellcheck="false"></div>
-</header>
-<main id="view"><div class="spin">Loading…</div></main>
-<footer>Powered by the Cinemax API · Bera Tech · This page calls the live API directly from your browser.</footer>
 
-<script>
-const API = "https://moviebox-pi-six.vercel.app";
-const DEFAULT_KEY = "cx_b256d65ed5703f9ab412bb5a60c8f7211cd27cfc4775c2b5";
-const keyInput = document.getElementById("keyInput");
-keyInput.value = localStorage.getItem("cx_key") || DEFAULT_KEY;
-keyInput.addEventListener("change", () => { localStorage.setItem("cx_key", keyInput.value.trim()); });
-const KEY = () => keyInput.value.trim();
-const view = document.getElementById("view");
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-async function api(path, params = {}) {
-  const qs = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v !== "" && v != null) qs.set(k, v);
-  const url = API + path + (qs.toString() ? "?" + qs : "");
-  const r = await fetch(url, { headers: { "x-api-key": KEY() } });
-  const j = await r.json().catch(() => ({}));
-  if (!j.success) throw new Error(j.message || ("HTTP " + r.status));
-  return j.data;
-}
-const loading = () => { view.innerHTML = '<div class="spin">Loading from the API…</div>'; };
-const showErr = (e) => { view.innerHTML = `<div class="err">⚠ ${esc(e.message || e)}</div>`; };
-// shared context so chained calls (detail→actor, events→channels…) prefill
-const ctx = { staffId: "", link: "", leagueId: "", matchId: "", novelId: "", fileUrl: "", shortId: "" };
-
-// ---------- generic item normalisers ----------
-const itemId = (it) => it.id || it.subjectId || it.subject_id || "";
-const itemTitle = (it) => it.title || it.name || it.subjectName || "Untitled";
-const itemCover = (it) => it.cover || it.poster || it.image || it.coverUrl || it.thumbnail || it.backdrop || "";
-const itemMeta = (it) => [it.year || it.releaseYear, it.rating ? "★ " + it.rating : "", it.duration || it.durationText || ""].filter(Boolean).join(" · ");
-function findArrays(data, out = []) {
-  if (Array.isArray(data)) { if (data.length && typeof data[0] === "object") out.push(data); return out; }
-  if (data && typeof data === "object") for (const v of Object.values(data)) findArrays(v, out);
-  return out;
-}
-function posterCard(it, onclick) {
-  return `<div class="card" onclick="${onclick}"><img loading="lazy" src="${esc(itemCover(it))}" alt=""><div class="t">${esc(itemTitle(it))}</div><div class="m">${esc(itemMeta(it))}</div></div>`;
-}
-function playIn(el, url) {
-  const v = document.getElementById(el);
-  if (!v) return;
-  if (window._hls) { window._hls.destroy(); window._hls = null; }
-  if (url.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-    const h = new Hls(); h.loadSource(url); h.attachMedia(v); window._hls = h;
-  } else { v.src = url; }
-  v.play().catch(() => {});
-}
-
-// ---------- tabs ----------
-let currentTab = "movies";
-document.getElementById("tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  currentTab = b.dataset.tab;
-  ({ movies: tabMovies, sports: tabSports, live: tabLive, music: tabMusic, novels: tabNovels, news: tabNews, shorts: tabShorts, test: tabTest })[currentTab]();
-});
-
-// ---------- MOVIES ----------
-async function tabMovies() {
-  loading();
-  try {
-    const [home, trending] = await Promise.all([api("/api/v1/movies/home"), api("/api/v1/movies/trending", { perPage: 20 })]);
-    let html = `<div class="searchbar"><input id="mq" placeholder="Search movies & series…"><button class="btn" id="mgo">Search</button></div><div id="mres">`;
-    const heroArr = findArrays(home)[0] || [];
-    const hero = heroArr[0];
-    if (hero) html += `<div class="hero"><img src="${esc(hero.backdrop || itemCover(hero))}"><div class="ov"><h1>${esc(itemTitle(hero))}</h1><p>${esc(hero.description || hero.intro || "")}</p><button class="btn" onclick="openTitle('${itemId(hero)}')">Open</button></div></div>`;
-    const trendArr = findArrays(trending)[0] || [];
-    if (trendArr.length) html += `<h2>Trending</h2><div class="row">${trendArr.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
-    const seen = new Set();
-    for (const arr of findArrays(home)) {
-      if (arr === heroArr || arr.length < 2) continue;
-      const key = itemTitle(arr[0]);
-      if (seen.has(key)) continue; seen.add(key);
-      html += `<h2>From Home</h2><div class="row">${arr.slice(0, 20).map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
-    }
-    html += `</div>`;
-    view.innerHTML = html;
-    const go = async () => {
-      const q = document.getElementById("mq").value.trim(); if (!q) return;
-      const box = document.getElementById("mres"); box.innerHTML = '<div class="spin">Searching…</div>';
-      try {
-        const res = await api("/api/v1/movies/search", { q, perPage: 30 });
-        const arr = findArrays(res)[0] || [];
-        box.innerHTML = `<h2>Results for “${esc(q)}” (${arr.length})</h2>` + (arr.length ? `<div class="grid">${arr.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>` : '<p class="muted">No results.</p>');
-      } catch (e) { box.innerHTML = `<div class="err">⚠ ${esc(e.message)}</div>`; }
-    };
-    document.getElementById("mgo").onclick = go;
-    document.getElementById("mq").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-  } catch (e) { showErr(e); }
-}
-
-async function openTitle(subjectId) {
-  loading();
-  try {
-    const d = await api("/api/v1/movies/detail", { subjectId });
-    const s = d.subject || d;
-    const seasons = d.seasons || s.seasons || [];
-    const cast = d.cast || s.cast || d.stars || [];
-    if (cast.length && cast[0].staffId) ctx.staffId = cast[0].staffId;
-    let html = `<button class="btn ghost" onclick="tabMovies()">← Back</button>
-    <div class="detail" style="margin-top:14px"><img class="poster" src="${esc(itemCover(s))}">
-    <div class="info"><h1>${esc(itemTitle(s))}</h1>
-    <div>${[s.year || s.releaseYear, s.rating ? "★ " + s.rating : "", s.duration].filter(Boolean).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div>
-    <p>${esc(s.description || s.intro || "")}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="watchBtn">▶ Watch</button>
-      <button class="btn ghost" id="dlBtn">⬇ Download links</button>
-    </div>
-    <div id="epBox"></div><div id="playBox" style="margin-top:14px"></div></div></div>`;
-    if (cast.length) html += `<h2>Cast</h2><div class="row">${cast.slice(0, 20).map((c) => `<div class="card" onclick="openActor('${esc(c.staffId || "")}','${esc((c.name || "").replace(/'/g, ""))}')"><img loading="lazy" src="${esc(c.avatarUrl || c.avatar || "")}"><div class="t">${esc(c.name || "")}</div><div class="m">${esc(c.character || "")}</div></div>`).join("")}</div>`;
-    view.innerHTML = html;
-    const epBox = document.getElementById("epBox");
-    const renderEps = (season, episodes) => {
-      epBox.innerHTML = (seasons.length > 1 ? `<div style="margin-top:12px">${seasons.map((sn, i) => `<span class="pill click" data-sn="${i}">Season ${sn.season ?? i}</span>`).join("")}</div>` : "") +
-        `<div class="epgrid">${(episodes || []).map((ep) => `<button data-se="${season}" data-ep="${ep.episode ?? ep.ep ?? ep.index ?? ""}">E${ep.episode ?? ep.ep ?? ""} ${esc(ep.title || ep.name || "")}</button>`).join("")}</div>`;
-      epBox.querySelectorAll("[data-sn]").forEach((b) => b.onclick = () => renderEps(seasons[+b.dataset.sn].season ?? +b.dataset.sn, seasons[+b.dataset.sn].episodes));
-      epBox.querySelectorAll("[data-ep]").forEach((b) => b.onclick = () => watch(subjectId, s.detailPath || "", +b.dataset.se, +b.dataset.ep));
-    };
-    if (seasons.length) renderEps(seasons[0].season ?? 0, seasons[0].episodes);
-    document.getElementById("watchBtn").onclick = () => watch(subjectId, s.detailPath || "", 0, 0);
-    document.getElementById("dlBtn").onclick = () => downloadLinks(subjectId, s.detailPath || "", 0, 0);
-  } catch (e) { showErr(e); }
-}
-
-async function watch(subjectId, detailPath, season, episode) {
-  const box = document.getElementById("playBox");
-  box.innerHTML = '<div class="spin">Getting streams…</div>';
-  try {
-    const pb = await api("/api/v1/movies/playback", { subjectId, detailPath, season, episode });
-    const streams = pb.streams || [];
-    if (!streams.length) { box.innerHTML = '<div class="err">No streams returned.</div>'; return; }
-    box.innerHTML = `<video id="player" controls playsinline></video><div style="margin-top:8px">${streams.map((st, i) => `<span class="pill click" data-u="${esc(st.url)}">${esc(st.label || st.quality || "Stream " + (i + 1))}</span>`).join("")}</div>`;
-    playIn("player", streams[0].url);
-    box.querySelectorAll("[data-u]").forEach((p) => p.onclick = () => playIn("player", p.dataset.u));
-  } catch (e) { box.innerHTML = `<div class="err">⚠ ${esc(e.message)}</div>`; }
-}
-
-async function downloadLinks(subjectId, detailPath, season, episode) {
-  const box = document.getElementById("playBox");
-  box.innerHTML = '<div class="spin">Getting download links…</div>';
-  try {
-    const d = await api("/api/v1/movies/download", { subjectId, detailPath, season, episode });
-    box.innerHTML = `<h2 style="margin-top:4px">Download</h2><div class="list">${(d.downloads || []).map((x) => `<div class="item"><div class="grow"><b>${esc(x.quality)}</b> · MP4<small>${x.size ? (x.size / 1048576).toFixed(0) + " MB · " : ""}direct file</small></div><a class="btn" href="${esc(x.url)}" download>Download</a></div>`).join("")}</div>` +
-      ((d.subtitles || []).length ? `<p class="muted" style="margin-top:8px">Subtitles: ${d.subtitles.map((sb) => `<a href="${esc(sb.url)}" target="_blank">${esc(sb.language || sb.code)}</a>`).join(" · ")}</p>` : "");
-  } catch (e) { box.innerHTML = `<div class="err">⚠ ${esc(e.message)}</div>`; }
-}
-
-async function openActor(staffId, name) {
-  loading();
-  try {
-    const a = await api("/api/v1/movies/actor", { staffId, name });
-    const person = a.actor || a.person || a;
-    const titles = findArrays(a).find((x) => x.length && itemTitle(x[0])) || [];
-    view.innerHTML = `<button class="btn ghost" onclick="tabMovies()">← Back</button>
-    <div class="detail" style="margin-top:14px"><img class="poster" src="${esc(person.avatarUrl || person.avatar || "")}">
-    <div class="info"><h1>${esc(person.name || name)}</h1><p>${esc(person.biography || person.bio || person.description || "")}</p>
-    <div>${[person.born, person.birthplace].filter(Boolean).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
-    ${titles.length ? `<h2>Filmography (${titles.length})</h2><div class="grid">${titles.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>` : ""}`;
-  } catch (e) { showErr(e); }
-}
 </script>
 </body>
 </html>
