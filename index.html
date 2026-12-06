@@ -165,12 +165,10 @@ async function tabMovies() {
     if (hero) html += `<div class="hero"><img src="${esc(hero.backdrop || itemCover(hero))}"><div class="ov"><h1>${esc(itemTitle(hero))}</h1><p>${esc(hero.description || hero.intro || "")}</p><button class="btn" onclick="openTitle('${itemId(hero)}')">Open</button></div></div>`;
     const trendArr = findArrays(trending)[0] || [];
     if (trendArr.length) html += `<h2>Trending</h2><div class="row">${trendArr.map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
-    const seen = new Set();
-    for (const arr of findArrays(home)) {
-      if (arr === heroArr || arr.length < 2) continue;
-      const key = itemTitle(arr[0]);
-      if (seen.has(key)) continue; seen.add(key);
-      html += `<h2>From Home</h2><div class="row">${arr.slice(0, 20).map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
+    for (const sec of home.sections || []) {
+      const items = sec.items || sec.subjects || [];
+      if (!items.length) continue;
+      html += `<h2>${esc(sec.title || "More")} ${sec.comingSoon ? '<span class="badge grey">COMING SOON</span>' : ""}</h2><div class="row">${items.slice(0, 20).map((it) => posterCard(it, `openTitle('${itemId(it)}')`)).join("")}</div>`;
     }
     html += `</div>`;
     view.innerHTML = html;
