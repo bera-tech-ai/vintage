@@ -90,9 +90,9 @@
 
 <script>
 const API = "https://moviebox-pi-six.vercel.app";
-const DEFAULT_KEY = "cx_b256d65ed5703f9ab412bb5a60c8f7211cd27cfc4775c2b5";
 const keyInput = document.getElementById("keyInput");
-keyInput.value = localStorage.getItem("cx_key") || DEFAULT_KEY;
+keyInput.placeholder = "paste your API key";
+keyInput.value = localStorage.getItem("cx_key") || "";
 keyInput.addEventListener("change", () => { localStorage.setItem("cx_key", keyInput.value.trim()); });
 const KEY = () => keyInput.value.trim();
 const view = document.getElementById("view");
@@ -207,14 +207,24 @@ async function openTitle(subjectId) {
     if (cast.length) html += `<h2>Cast</h2><div class="row">${cast.slice(0, 20).map((c) => `<div class="card" onclick="openActor('${esc(c.staffId || "")}','${esc((c.name || "").replace(/'/g, ""))}')"><img loading="lazy" src="${esc(c.avatarUrl || c.avatar || "")}"><div class="t">${esc(c.name || "")}</div><div class="m">${esc(c.character || "")}</div></div>`).join("")}</div>`;
     view.innerHTML = html;
     const epBox = document.getElementById("epBox");
-    const renderEps = (season, episodes) => {
-      epBox.innerHTML = (seasons.length > 1 ? `<div style="margin-top:12px">${seasons.map((sn, i) => `<span class="pill click" data-sn="${i}">Season ${sn.season ?? i}</span>`).join("")}</div>` : "") +
-        `<div class="epgrid">${(episodes || []).map((ep) => `<button data-se="${season}" data-ep="${ep.episode ?? ep.ep ?? ep.index ?? ""}">E${ep.episode ?? ep.ep ?? ""} ${esc(ep.title || ep.name || "")}</button>`).join("")}</div>`;
-      epBox.querySelectorAll("[data-sn]").forEach((b) => b.onclick = () => renderEps(seasons[+b.dataset.sn].season ?? +b.dataset.sn, seasons[+b.dataset.sn].episodes));
+    // The API reports seasons as { season, maxEpisode } — episode buttons
+    // are generated 1..maxEpisode (or taken from an episodes list if sent).
+    const epsOf = (sn) => {
+      if (sn.episodes && sn.episodes.length) return sn.episodes.map((ep) => ({ n: ep.episode ?? ep.ep ?? 0, t: ep.title || ep.name || "" }));
+      const max = sn.maxEpisode || sn.episodeCount || 0;
+      return Array.from({ length: max }, (_, i) => ({ n: i + 1, t: "" }));
+    };
+    const renderEps = (sn) => {
+      const season = sn.season ?? 0;
+      epBox.innerHTML = (seasons.length > 1 ? `<div style="margin-top:12px">${seasons.map((x, i) => `<span class="pill click" data-sn="${i}">Season ${x.season ?? i}</span>`).join("")}</div>` : "") +
+        `<div class="epgrid">${epsOf(sn).map((ep) => `<button data-se="${season}" data-ep="${ep.n}">E${ep.n}${ep.t ? " · " + esc(ep.t) : ""}</button>`).join("")}</div>`;
+      epBox.querySelectorAll("[data-sn]").forEach((b) => b.onclick = () => renderEps(seasons[+b.dataset.sn]));
       epBox.querySelectorAll("[data-ep]").forEach((b) => b.onclick = () => watch(subjectId, s.detailPath || "", +b.dataset.se, +b.dataset.ep));
     };
-    if (seasons.length) renderEps(seasons[0].season ?? 0, seasons[0].episodes);
-    document.getElementById("watchBtn").onclick = () => watch(subjectId, s.detailPath || "", 0, 0);
+    if (seasons.length) renderEps(seasons[0]);
+    // Series: Watch starts at the first episode (S1E1) — (0,0) only exists for movies.
+    const firstEp = seasons.length ? { se: seasons[0].season ?? 1, ep: (epsOf(seasons[0])[0] || { n: 1 }).n } : { se: 0, ep: 0 };
+    document.getElementById("watchBtn").onclick = () => watch(subjectId, s.detailPath || "", firstEp.se, firstEp.ep);
     document.getElementById("dlBtn").onclick = () => downloadLinks(subjectId, s.detailPath || "", 0, 0);
   } catch (e) { showErr(e); }
 }
